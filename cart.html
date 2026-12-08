@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سلة المشتريات وإتمام الطلب</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .cart-layout {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px; align-items: start;
+    }
+    @media (max-width: 850px) { .cart-layout { grid-template-columns: 1fr; } }
+    .box-card {
+      background: var(--white); padding: 22px; border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+    }
+    .cart-item img { width: 65px; height: 65px; object-fit: cover; border-radius: 8px; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 30px; height: 30px; border: none; border-radius: 6px;
+      background: var(--primary); color: var(--white); font-weight: 900; cursor: pointer;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 14px; }
+    .summary-row {
+      display: flex; justify-content: space-between; padding: 8px 0; font-size: 16px;
+    }
+    .total-row {
+      border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 12px;
+      font-size: 20px; font-weight: 900; color: #b45309;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">⚙️ <span class="store-title"></span></a>
+    <div class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="products.html">كل قطع الغيار</a>
+      <a href="cart.html" class="cart-btn">🛒 السلة <span class="cart-badge">0</span></a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 style="margin-bottom:20px; color:var(--primary);">🛒 سلة المشتريات وإتمام الطلب</h1>
+
+    <div id="cart-main-layout" class="cart-layout">
+      <!-- قائمة القطع المختارة -->
+      <div class="box-card">
+        <h2 style="margin-bottom:15px;">القطع المختارة</h2>
+        <div id="cart-items-list"></div>
+      </div>
+
+      <!-- بيانات العميل والحساب التلقائي -->
+      <div class="box-card">
+        <h2 style="margin-bottom:15px;">بيانات التوصيل والدفع</h2>
+
+        <div class="form-group">
+          <label>الاسم بالكامل *</label>
+          <input type="text" id="cust-name" placeholder="اكتب اسمك ثلاثي" />
+        </div>
+
+        <div class="form-group">
+          <label>رقم الموبايل (عليه واتساب أو اتصال) *</label>
+          <input type="tel" id="cust-phone" placeholder="01xxxxxxxxx" />
+        </div>
+
+        <div class="form-group">
+          <label>المحافظة / منطقة التوصيل *</label>
+          <select id="cust-gov" onchange="recalculateTotal()">
+            <option value="">جاري تحميل المحافظات...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>العنوان بالتفصيل *</label>
+          <textarea id="cust-address" rows="2" placeholder="المدينة - الشارع - أقرب علامة مميزة"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>نوع عربيتك وموديلها (اختياري للتأكيد)</label>
+          <input type="text" id="cust-car" placeholder="مثال: جامبو 2018 أو ديماكس 2015" />
+        </div>
+
+        <div class="form-group">
+          <label>طريقة الدفع *</label>
+          <select id="payment-method" onchange="togglePaymentBox()">
+            <option value="الدفع عند الاستلام">💵 الدفع عند الاستلام (كاش)</option>
+            <option value="تحويل فودافون كاش">📱 تحويل فودافون كاش</option>
+            <option value="تحويل إنستا باي">⚡ تحويل إنستا باي (InstaPay)</option>
+          </select>
+        </div>
+
+        <!-- صندوق بيانات التحويل (يظهر عند اختيار فودافون كاش أو إنستا باي) -->
+        <div id="transfer-box" style="display:none; background:#fffbeb; border:2px dashed #f59e0b; padding:15px; border-radius:10px; margin:12px 0;">
+          <p style="font-weight:800; color:#0f172a; margin-bottom:8px;">💳 بيانات التحويل الخاصة بالمحل:</p>
+          <p style="font-size:14px; margin-bottom:5px;">📱 <strong>فودافون كاش:</strong> <span dir="ltr">01009182214</span></p>
+          <p style="font-size:14px; margin-bottom:10px;">⚡ <strong>إنستا باي (InstaPay):</strong> <span dir="ltr">01009182214</span></p>
+          <label style="font-size:13px; font-weight:700; display:block; margin-bottom:5px;">📎 ارفع صورة إيصال التحويل (سكرين شوت) *:</label>
+          <input type="file" id="receipt-file" accept="image/*" />
+        </div>
+
+        <!-- ملخص الحساب التلقائي -->
+        <div style="background:#f8fafc; padding:15px; border-radius:10px; margin:18px 0;">
+          <div class="summary-row"><span>إجمالي القطع:</span><span id="sum-subtotal">0 ج.م</span></div>
+          <div class="summary-row"><span>تكلفة الشحن:</span><span id="sum-shipping">0 ج.م</span></div>
+          <div class="summary-row total-row"><span>الإجمالي المطلوب:</span><span id="sum-total">0 ج.م</span></div>
+        </div>
+
+        <button class="btn btn-accent" id="submit-order-btn" style="width:100%; padding:14px; font-size:17px;" onclick="submitOrder()">
+          ✅ تأكيد وإرسال الطلب الآن
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span class="store-title"></span> - جميع الحقوق محفوظة</p>
+  </footer>
+
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>
+

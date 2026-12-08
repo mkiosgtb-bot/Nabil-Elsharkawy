@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرئيسية | قطع غيار سيارات النقل والربع نقل</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* البانر الرئيسي الفخم */
+    .hero {
+      background: linear-gradient(rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.94)),
+                  url('https://unsplash.com') center/cover;
+      color: var(--white);
+      padding: 70px 5%;
+      text-align: center;
+      border-bottom: 5px solid var(--accent);
+    }
+    .hero h1 { font-size: 34px; font-weight: 900; margin-bottom: 12px; color: var(--accent); }
+    .hero p { font-size: 18px; color: #cbd5e1; max-width: 700px; margin: 0 auto 30px; }
+
+    /* صندوق البحث السريع */
+    .search-box {
+      background: var(--white);
+      padding: 20px;
+      border-radius: 14px;
+      max-width: 950px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+
+    /* كروت ماركات السيارات */
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .brand-card {
+      background: var(--white);
+      padding: 20px 15px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary);
+      border: 2px solid #e2e8f0;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .brand-card:hover {
+      border-color: var(--accent);
+      background: var(--primary);
+      color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 45px;
+      border-right: 5px solid var(--accent);
+      padding-right: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <nav class="navbar">
+    <a href="index.html" class="logo">🚛 <span class="store-title"></span></a>
+    <div class="nav-links">
+      <a href="index.html" style="color:var(--accent);">الرئيسية</a>
+      <a href="products.html">كل قطع الغيار</a>
+      <a href="cart.html" class="cart-btn">🛒 السلة <span class="cart-badge">0</span></a>
+    </div>
+  </nav>
+
+  <!-- البانر والبحث السريع -->
+  <section class="hero">
+    <h1>قطع غيار سيارات النقل والربع نقل الأصلية</h1>
+    <p>متخصصون في قطع غيار شيفروليه جامبو، إيسوزو ديماكس، تويوتا هايلوكس وميكروباص، وميتسوبيشي كانتر بأفضل الأسعار وتوصيل لجميع المحافظات.</p>
+
+    <div class="search-box">
+      <select id="hero-car">
+        <option value="">كل السيارات (جامبو، ديماكس...)</option>
+        <option value="شيفروليه جامبو">شيفروليه جامبو</option>
+        <option value="إيسوزو ديماكس">إيسوزو ديماكس</option>
+        <option value="تويوتا هايلوكس">تويوتا هايلوكس</option>
+        <option value="تويوتا ميكروباص">تويوتا ميكروباص</option>
+        <option value="ميتسوبيشي كانتر">ميتسوبيشي كانتر</option>
+        <option value="نيسان بيك أب">نيسان بيك أب / دبابة</option>
+        <option value="سوزوكي فان">سوزوكي فان</option>
+      </select>
+
+      <select id="hero-category">
+        <option value="">كل الأقسام (موتور، عفشة...)</option>
+        <option value="موتور وعمرة">موتور وعمرة</option>
+        <option value="فتيس ودبرياج">فتيس ودبرياج</option>
+        <option value="عفشة ومساعدين">عفشة ومساعدين</option>
+        <option value="فرامل وتيل وطنابير">فرامل وتيل وطنابير</option>
+        <option value="كهرباء وفوانيس">كهرباء وفوانيس</option>
+        <option value="فلاتر وزيوت">فلاتر وزيوت</option>
+        <option value="تبريد وردياتير">تبريد وردياتير</option>
+        <option value="صاج واكصدامات">صاج واكصدامات</option>
+      </select>
+
+      <input type="text" id="hero-query" placeholder="اكتب اسم القطعة أو رقمها..." />
+
+      <button class="btn btn-accent" style="font-size:17px;" onclick="searchFromHero()">🔍 ابحث الآن</button>
+    </div>
+  </section>
+
+  <div class="container">
+    <!-- تصفح حسب نوع العربية -->
+    <div class="section-header">
+      <h2>🚚 اختر سيارتك للتصفح السريع</h2>
+    </div>
+    <div class="brands-grid">
+      <a href="products.html?car=شيفروليه جامبو" class="brand-card">شيفروليه جامبو</a>
+      <a href="products.html?car=إيسوزو ديماكس" class="brand-card">إيسوزو ديماكس</a>
+      <a href="products.html?car=تويوتا هايلوكس" class="brand-card">تويوتا هايلوكس</a>
+      <a href="products.html?car=تويوتا ميكروباص" class="brand-card">تويوتا ميكروباص</a>
+      <a href="products.html?car=ميتسوبيشي كانتر" class="brand-card">ميتسوبيشي كانتر</a>
+      <a href="products.html?car=نيسان بيك أب" class="brand-card">نيسان بيك أب / دبابة</a>
+    </div>
+
+    <!-- أحدث القطع المضافة -->
+    <div class="section-header">
+      <h2>🔥 أحدث قطع الغيار المضافة</h2>
+      <a href="products.html" class="btn btn-dark">عرض الكل ⬅️</a>
+    </div>
+
+    <div id="latest-products" class="products-grid">
+      <p style="text-align:center; grid-column:1/-1; padding:30px;">⏳ جاري تحميل قطع الغيار...</p>
+    </div>
+  </div>
+
+  <!-- الفوتر -->
+  <footer>
+    <p>© 2026 <span class="store-title"></span> - جميع الحقوق محفوظة | توصيل سريع لجميع محافظات مصر 🇪🇬</p>
+    <p style="margin-top:10px; font-size:13px;">
+      <a href="admin.html" style="color:#f59e0b; text-decoration:underline;">⚙️ دخول الإدارة (لوحة التحكم)</a>
+    </p>
+  </footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم الشاملة | إدارة المتجر</title>
+  <link rel="stylesheet" href="css/style.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <style>
+    #login-screen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--primary), #1e3a8a); padding: 20px;
+    }
+    .login-box {
+      background: var(--white); padding: 35px; border-radius: 16px; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 25px rgba(0,0,0,0.3); text-align: center;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;
+    }
+    .stat-card {
+      background: var(--white); padding: 20px; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06); border-right: 5px solid var(--accent);
+    }
+    .stat-card h3 { font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+    .stat-card .num { font-size: 26px; font-weight: 900; color: var(--primary); }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 12px 22px; background: var(--white); border: 2px solid var(--border);
+      border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--accent); border-color: var(--primary); }
+    .panel { display: none; background: var(--white); padding: 25px; border-radius: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-weight: 700; font-size: 14px; color: var(--primary); }
+    .table-wrap { overflow-x: auto; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; min-width: 750px; }
+    th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f8fafc; color: var(--primary); font-weight: 800; }
+    .prod-img { width: 55px; height: 55px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; }
+    .badge-ship { background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-box">
+      <h2 style="color:var(--primary); margin-bottom:8px;">🔒 لوحة تحكم الإدارة</h2>
+      <p style="color:var(--muted); margin-bottom:20px; font-size:14px;">سجل دخولك لإدارة قطع الغيار والطلبات</p>
+      <div class="form-group">
+        <input type="email" id="admin-email" placeholder="البريد الإلكتروني للأدمن" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="admin-password" placeholder="كلمة المرور" />
+      </div>
+      <button class="btn btn-accent" style="width:100%; padding:12px;" onclick="loginAdmin()">دخول للوحة التحكم</button>
+      <p id="login-error" style="color:var(--danger); margin-top:12px; font-weight:700;"></p>
+    </div>
+  </div>
+
+  <div id="dashboard-screen" style="display:none;">
+    <nav class="navbar">
+      <div class="logo">⚙️ لوحة التحكم - <span class="store-title"></span></div>
+      <div style="display:flex; gap:10px;">
+        <a href="index.html" target="_blank" class="btn btn-accent">👁️ معاينة المتجر</a>
+        <button class="btn btn-danger" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card"><h3>إجمالي قطع الغيار</h3><div class="num" id="stat-products">0</div></div>
+        <div class="stat-card"><h3>إجمالي الطلبات</h3><div class="num" id="stat-orders">0</div></div>
+        <div class="stat-card"><h3>طلبات قيد المراجعة</h3><div class="num" id="stat-pending" style="color:#d97706;">0</div></div>
+        <div class="stat-card"><h3>إجمالي المبيعات (ج.م)</h3><div class="num" id="stat-sales" style="color:var(--success);">0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('orders-tab', this)">📦 الطلبات الواردة</button>
+        <button class="tab-btn" onclick="switchTab('add-prod-tab', this)">➕ إضافة قطعة غيار</button>
+        <button class="tab-btn" onclick="switchTab('manage-prod-tab', this)">🛠️ المخزن والأسعار</button>
+        <button class="tab-btn" onclick="switchTab('shipping-tab', this)">🚚 أسعار الشحن</button>
+      </div>
+      <div id="orders-tab" class="panel active">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2>📦 طلبات العملاء</h2>
+          <button class="btn btn-dark" onclick="loadOrders()">🔄 تحديث</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>بيانات العميل</th>
+                <th>العنوان</th>
+                <th>القطع المطلوبة</th>
+                <th>الدفع والإيصال</th>
+                <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>فاتورة</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="add-prod-tab" class="panel">
+        <h2 style="margin-bottom:15px;">➕ إضافة قطعة غيار جديدة (مع ضغط الصور تلقائياً)</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>اسم القطعة *</label>
+            <input type="text" id="p-name" placeholder="مثال: طقم دبرياج كامل جامبو" />
+          </div>
+          <div class="form-group">
+            <label>رقم القطعة (OEM - اختياري)</label>
+            <input type="text" id="p-number" placeholder="مثال: 8-97351794-0" />
+          </div>
+          <div class="form-group">
+            <label>نوع العربية *</label>
+            <select id="p-car">
+              <option value="شيفروليه جامبو">شيفروليه جامبو (Jumbo)</option>
+              <option value="إيسوزو ديماكس">إيسوزو ديماكس (D-Max)</option>
+              <option value="تويوتا هايلوكس">تويوتا هايلوكس (Hilux)</option>
+              <option value="تويوتا ميكروباص">تويوتا ميكروباص / هاي إيس</option>
+              <option value="ميتسوبيشي كانتر">ميتسوبيشي كانتر (Canter)</option>
+              <option value="نيسان بيك أب">نيسان بيك أب / دبابة</option>
+              <option value="سوزوكي فان">سوزوكي فان / تمناية</option>
+              <option value="مشترك / عام">مشترك لأكثر من سيارة</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>الموديل / سنة الصنع</label>
+            <input type="text" id="p-year" placeholder="مثال: 2014 - 2024" />
+          </div>
+          <div class="form-group">
+            <label>القسم *</label>
+            <select id="p-category">
+              <option value="موتور وعمرة">موتور وعمرة</option>
+              <option value="فتيس ودبرياج">فتيس ودبرياج</option>
+              <option value="عفشة ومساعدين">عفشة ومساعدين</option>
+              <option value="فرامل وتيل وطنابير">فرامل وتيل وطنابير</option>
+              <option value="كهرباء وفوانيس">كهرباء وفوانيس</option>
+              <option value="فلاتر وزيوت">فلاتر وزيوت</option>
+              <option value="تبريد وردياتير">تبريد وردياتير</option>
+              <option value="صاج واكصدامات">صاج واكصدامات</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>المنشأ / الحالة *</label>
+            <select id="p-origin">
+              <option value="أصلي وكالة">أصلي وكالة</option>
+              <option value="ياباني">ياباني</option>
+              <option value="تايواني">تايواني</option>
+              <option value="صيني درجة أولى">صيني درجة أولى</option>
+              <option value="استيراد">استيراد</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>السعر (جنيه مصري) *</label>
+            <input type="number" id="p-price" placeholder="مثال: 1500" />
+          </div>
+          <div class="form-group">
+            <label>الكمية في المخزن</label>
+            <input type="number" id="p-stock" value="10" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:10px;">
+          <label>صورة القطعة (سيتم ضغطها تلقائياً لـ 100KB)</label>
+          <input type="file" id="p-image" accept="image/*" />
+        </div>
+        <button class="btn btn-accent" id="save-prod-btn" style="padding:14px 28px; font-size:16px; margin-top:10px;" onclick="addProduct()">💾 حفظ وإضافة للمتجر</button>
+      </div>
+
+      <div id="manage-prod-tab" class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2>🛠️ المخزن والأسعار (<span id="prod-count-label">0</span> قطعة)</h2>
+          <input type="text" id="search-admin-prod" placeholder="ابحث باسم القطعة أو العربية..." style="max-width:300px;" onkeyup="filterAdminProducts()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>القطعة</th>
+                <th>العربية والموديل</th>
+                <th>القسم / المنشأ</th>
+                <th>السعر (ج.م)</th>
+                <th>المخزون</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="shipping-tab" class="panel">
+        <h2 style="margin-bottom:15px;">🚚 التحكم في أسعار الشحن</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المنطقة / المحافظة</th>
+                <th>تكلفة الشحن (ج.م)</th>
+                <th>تحديث</th>
+              </tr>
+            </thead>
+            <tbody id="shipping-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

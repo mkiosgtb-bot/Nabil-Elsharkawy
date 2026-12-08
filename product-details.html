@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل القطعة | متجر قطع غيار النقل</title>
+  <link rel="stylesheet" href="css/style.css" />
+  
+  <style>
+    .details-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 35px;
+      align-items: center;
+    }
+    .details-img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 15px;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    .spec-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 15px;
+    }
+    .spec-table td:first-child {
+      font-weight: 800;
+      color: var(--primary);
+      width: 40%;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .qty-box input {
+      width: 80px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 17px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="logo">🚛 <span class="store-title"></span></a>
+    <div class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="products.html">كل قطع الغيار</a>
+      <a href="cart.html" class="cart-btn">🛒 السلة <span class="cart-badge">0</span></a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <a href="products.html" class="btn btn-dark" style="margin-bottom:20px;">⬅️ العودة لكل القطع</a>
+
+    <div id="details-container">
+      <p style="text-align:center; padding:50px;">⏳ جاري تحميل تفاصيل القطعة...</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span class="store-title"></span> - جميع الحقوق محفوظة</p>
+  </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/product-details.js"></script>
+</body>
+</html>
