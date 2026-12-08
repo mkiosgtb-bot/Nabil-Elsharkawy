@@ -4,7 +4,8 @@
 const SUPABASE_URL = 'https://zmorscwrhpmvjtxyulfd.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_c-ILv_p9ZSsYELEGGmloDg_vThS0TXE';
 const STORE_WHATSAPP = '201009182214'; // اكتب رقم الواتساب بكود الدولة 20 بدون +
-const STORE_NAME = 'محل الشرقاوى لقطع غيار السيارات'; // اكتب اسم المحل أو الشركة هنا
+ const STORE_NAME = 'الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي';
+
 // ==========================================
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
