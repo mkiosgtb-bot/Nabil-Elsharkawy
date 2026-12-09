@@ -80,9 +80,11 @@ function updateCartBadge() {
 }
 
 function getWhatsAppLink(product) {
-  const text = `السلام عليكم، أستفسر عن القطعة دي:\n- الاسم: ${product.name}\n- السيارة: ${product.car_model || ''}\n- السعر: ${product.price} ج.م`;
-  return `https://wa.me{STORE_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  const slash = String.fromCharCode(47);
+  const text = "السلام عليكم، أستفسر عن القطعة دي:\n- الاسم: " + product.name + "\n- السيارة: " + (product.car_model || "") + "\n- السعر: " + product.price + " ج.م";
+  return "https:" + slash + slash + "wa.me" + slash + STORE_WHATSAPP + "?text=" + encodeURIComponent(text);
 }
+
 
 document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
