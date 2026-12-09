@@ -13,15 +13,39 @@ function togglePaymentBox() {
 
 async function loadShippingRates() {
   const govSelect = document.getElementById('c-gov');
-  const { data, error } = await supabaseClient.from('shipping_rates').select('*').order('id');
-  if (error || !data) {
-    govSelect.innerHTML = '<option value="استلام من المحل" data-cost="0">استلام من المحل (0 ج.م)</option>';
-    return;
+  
+  // قائمة احتياطية جاهزة عشان القائمة عمرها ما تقف
+  const fallbackGovs = [
+    { governorate: 'استلام من المحل (طنطا)', cost: 0 },
+    { governorate: 'الغربية', cost: 50 },
+    { governorate: 'القاهرة والجيزة', cost: 65 },
+    { governorate: 'الإسكندرية', cost: 70 },
+    { governorate: 'الدقهلية', cost: 60 },
+    { governorate: 'الشرقية', cost: 65 },
+    { governorate: 'المنوفية', cost: 55 },
+    { governorate: 'كفر الشيخ', cost: 55 },
+    { governorate: 'البحيرة', cost: 60 },
+    { governorate: 'القليوبية', cost: 60 },
+    { governorate: 'دمياط', cost: 65 },
+    { governorate: 'بورسعيد والإسماعيلية والسويس', cost: 75 },
+    { governorate: 'الفيوم وبني سويف والمنيا', cost: 85 },
+    { governorate: 'أسيوط وسوهاج وقنا والأقصر وأسوان', cost: 100 },
+    { governorate: 'مطروح والبحر الأحمر وسيناء', cost: 110 }
+  ];
+
+  try {
+    const { data, error } = await supabaseClient.from('shipping_rates').select('*').order('id');
+    const list = (!error && data && data.length > 0) ? data : fallbackGovs;
+    
+    govSelect.innerHTML = list.map(s => 
+      `<option value="${s.governorate}" data-cost="${s.cost}">${s.governorate} (${s.cost} ج.م)</option>`
+    ).join('');
+  } catch (e) {
+    govSelect.innerHTML = fallbackGovs.map(s => 
+      `<option value="${s.governorate}" data-cost="${s.cost}">${s.governorate} (${s.cost} ج.م)</option>`
+    ).join('');
   }
-  shippingRates = data;
-  govSelect.innerHTML = data.map(s => 
-    `<option value="${s.governorate}" data-cost="${s.cost}">${s.governorate} (${s.cost} ج.م)</option>`
-  ).join('');
+  
   calculateTotals();
 }
 
