@@ -1,6 +1,38 @@
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  await syncCartPricesFromDB();
   renderCartItems();
 });
+
+// سحب الأسعار الحقيقية من Supabase لضمان إن السعر عمره ما يكون صفر
+async function syncCartPricesFromDB() {
+  let cart = getCart();
+  if (cart.length === 0) return;
+
+  const ids = cart.map(item => item.id).filter(Boolean);
+  if (ids.length === 0) return;
+
+  const { data, error } = await supabaseClient
+    .from('products')
+    .select('id, name, price, image_url, car_model')
+    .in('id', ids);
+
+  if (!error && data) {
+    cart = cart.map(item => {
+      const dbProd = data.find(p => String(p.id) === String(item.id));
+      if (dbProd) {
+        return {
+          ...item,
+          name: dbProd.name,
+          price: Number(dbProd.price) || 0,
+          image_url: dbProd.image_url || item.image_url || DEFAULT_PART_IMG,
+          car_model: dbProd.car_model || item.car_model || ''
+        };
+      }
+      return item;
+    });
+    saveCart(cart);
+  }
+}
 
 function togglePaymentBox() {
   const methodEl = document.getElementById('payment-method');
@@ -21,18 +53,20 @@ function renderCartItems() {
   }
 
   container.innerHTML = cart.map((item, idx) => {
-    const itemTotal = (Number(item.price) || 0) * (Number(item.qty) || 1);
+    const unitPrice = Number(item.price) || 0;
+    const qty = Number(item.qty) || 1;
+    const itemTotal = unitPrice * qty;
     return `
       <div class="cart-item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #e2e8f0;">
         <img src="${item.image_url || DEFAULT_PART_IMG}" alt="${item.name}" style="width:65px;height:65px;object-fit:cover;border-radius:8px;" />
         <div style="flex:1;">
           <h4 style="font-size:15px;margin-bottom:4px;">${item.name}</h4>
-          <small style="color:#64748b;">${item.car_model || ''} | سعر القطعة: ${item.price} ج.م</small>
+          <small style="color:#64748b;">${item.car_model || ''} | سعر القطعة: ${unitPrice} ج.م</small>
           <div style="color:#b45309;font-weight:800;font-size:14px;margin-top:3px;">الإجمالي: ${itemTotal} ج.م</div>
         </div>
         <div class="qty-controls" style="display:flex;align-items:center;gap:8px;">
           <button type="button" class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-          <strong>${item.qty}</strong>
+          <strong>${qty}</strong>
           <button type="button" class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
           <button type="button" class="btn btn-danger" style="padding:5px 9px;margin-right:6px;" onclick="removeItem(${idx})">🗑️</button>
         </div>
@@ -62,7 +96,7 @@ function removeItem(idx) {
 function calculateTotals() {
   const cart = getCart();
   const subtotal = cart.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 1)), 0);
-  
+
   const govSelect = document.getElementById('c-gov');
   let shipping = 0;
   if (govSelect && govSelect.selectedIndex >= 0) {
