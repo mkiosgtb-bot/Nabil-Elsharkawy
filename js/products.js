@@ -130,3 +130,9 @@ function goToPage(page) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function addProductById(id) {
+  const product = allProductsData.find(item => item.id === id);
+  if (product) {
+    addToCart(product);
+  }
+}
