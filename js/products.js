@@ -90,7 +90,8 @@ function renderCurrentPage() {
           <div class="product-price">${Number(p.price).toLocaleString()} ج.م</div>
         </div>
         <div class="card-actions">
-          <button class="btn btn-accent" style="flex:1;" onclick='addToCart(${JSON.stringify(p)})'>🛒 أضف للسلة</button>
+         <button class="btn btn-accent" style="flex:1;" onclick="addProductById(${p.id})">🛒 أضف للسلة</button>
+
           <a href="${getWhatsAppLink(p)}" target="_blank" class="btn btn-whatsapp">واتساب</a>
         </div>
       </div>
