@@ -1,24 +1,17 @@
-// ==========================================
-// 🔴 ضع بيانات مشروعك من Supabase ورقم الواتساب هنا 🔴
-// ==========================================
 const SUPABASE_URL = 'https://zmorscwrhpmvjtxyulfd.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_c-ILv_p9ZSsYELEGGmloDg_vThS0TXE';
-const STORE_WHATSAPP = '201009182214'; // اكتب رقم الواتساب بكود الدولة 20 بدون +
- const STORE_NAME = 'الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي';
-
-// ==========================================
+const STORE_WHATSAPP = '201009182214';
+const STORE_NAME = 'الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي';
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// صورة افتراضية في حالة عدم وجود صورة للقطعة
 const DEFAULT_PART_IMG = 'https://placehold.co';
 
-// إشعار سريع
 function showToast(msg) {
   let t = document.getElementById('toast');
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:20px;left:20px;background:#0f172a;color:#fff;padding:14px 22px;border-radius:10px;border-right:5px solid #f59e0b;z-index:9999;font-weight:700;box-shadow:0 10px 20px rgba(0,0,0,0.3);';
     document.body.appendChild(t);
   }
   t.innerText = msg;
@@ -26,9 +19,12 @@ function showToast(msg) {
   setTimeout(() => { t.style.display = 'none'; }, 3000);
 }
 
-// دوال سلة المشتريات (LocalStorage)
 function getCart() {
-  return JSON.parse(localStorage.getItem('auto_parts_cart') || '[]');
+  try {
+    return JSON.parse(localStorage.getItem('auto_parts_cart') || '[]');
+  } catch (e) {
+    return [];
+  }
 }
 
 function saveCart(cart) {
@@ -36,36 +32,48 @@ function saveCart(cart) {
   updateCartBadge();
 }
 
-function addToCart(product) {
-  let cart = getCart();
-  const existing = cart.find(item => item.id === product.id);
-  if (existing) {
-    existing.qty += 1;
+// دالة إضافة للسلة بتشتغل سواء بعتّت كائن المنتج أو بياناته منفصلة
+function addToCart(productOrId, name, price, image_url, car_model) {
+  let itemData = {};
+  if (typeof productOrId === 'object' && productOrId !== null) {
+    itemData = {
+      id: productOrId.id,
+      name: productOrId.name,
+      price: Number(productOrId.price) || 0,
+      image_url: productOrId.image_url || DEFAULT_PART_IMG,
+      car_model: productOrId.car_model || ''
+    };
   } else {
-    cart.push({
-      id: product.id,
-      name: product.name,
-      price: Number(product.price),
-      image_url: product.image_url || DEFAULT_PART_IMG,
-      car_model: product.car_model,
-      qty: 1
-    });
+    itemData = {
+      id: productOrId,
+      name: name || 'قطعة غيار',
+      price: Number(price) || 0,
+      image_url: image_url || DEFAULT_PART_IMG,
+      car_model: car_model || ''
+    };
+  }
+
+  let cart = getCart();
+  const existing = cart.find(item => String(item.id) === String(itemData.id));
+  if (existing) {
+    existing.qty = (Number(existing.qty) || 1) + 1;
+  } else {
+    cart.push({ ...itemData, qty: 1 });
   }
   saveCart(cart);
-  showToast(`✅ تم إضافة "${product.name}" إلى السلة`);
+  showToast(`✅ تم إضافة "${itemData.name}" إلى السلة`);
 }
 
 function updateCartBadge() {
   const cart = getCart();
-  const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+  const totalItems = cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
   document.querySelectorAll('.cart-badge').forEach(el => {
     el.innerText = totalItems;
   });
 }
 
-// رابط واتساب سريع لقطعة معينة
 function getWhatsAppLink(product) {
-  const text = `السلام عليكم، أستفسر عن توفر القطعة دي:\n- الاسم: ${product.name}\n- السيارة: ${product.car_model}\n- السعر المعروض: ${product.price} ج.م`;
+  const text = `السلام عليكم، أستفسر عن القطعة دي:\n- الاسم: ${product.name}\n- السيارة: ${product.car_model || ''}\n- السعر: ${product.price} ج.م`;
   return `https://wa.me{STORE_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
