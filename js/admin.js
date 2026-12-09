@@ -206,9 +206,11 @@ async function loadOrders() {
             <option value="ملغي" ${o.status==='ملغي'?'selected':''}>🔴 ملغي</option>
           </select>
         </td>
-        <td>
+                <td style="display:flex; gap:5px; flex-wrap:wrap;">
           <button class="btn btn-dark" style="padding:6px 10px;" onclick='printInvoice(${JSON.stringify(o)})'>🖨️ فاتورة</button>
+          <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteOrder(${o.id})">🗑️ حذف</button>
         </td>
+
       </tr>
     `;
   }).join('');
