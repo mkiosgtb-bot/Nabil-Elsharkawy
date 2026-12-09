@@ -3,42 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سلة المشتريات وإتمام الطلب</title>
+  <title>سلة المشتريات | الشرقاوي لقطع غيار السيارات</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .cart-layout {
-      display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px; align-items: start;
-    }
+    .cart-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 25px; margin-top: 25px; }
     @media (max-width: 850px) { .cart-layout { grid-template-columns: 1fr; } }
-    .box-card {
-      background: var(--white); padding: 22px; border-radius: 14px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-    }
-    .cart-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 0; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
-    }
+    .box { background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e2e8f0; }
     .cart-item img { width: 65px; height: 65px; object-fit: cover; border-radius: 8px; }
     .qty-controls { display: flex; align-items: center; gap: 8px; }
-    .qty-btn {
-      width: 30px; height: 30px; border: none; border-radius: 6px;
-      background: var(--primary); color: var(--white); font-weight: 900; cursor: pointer;
-    }
+    .qty-btn { width: 32px; height: 32px; border: none; background: #0f172a; color: #fff; border-radius: 6px; font-weight: 800; cursor: pointer; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 14px; }
-    .summary-row {
-      display: flex; justify-content: space-between; padding: 8px 0; font-size: 16px;
-    }
-    .total-row {
-      border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 12px;
-      font-size: 20px; font-weight: 900; color: #b45309;
-    }
+    .summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-weight: 700; }
+    .total-row { font-size: 20px; color: #b45309; border-top: 2px solid #e2e8f0; padding-top: 12px; margin-top: 8px; }
   </style>
 </head>
 <body>
 
   <nav class="navbar">
-    <a href="index.html" class="logo">⚙️ <span class="store-title"></span></a>
+    <a href="index.html" class="logo">⚙️ <span class="store-title">الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي</span></a>
     <div class="nav-links">
       <a href="index.html">الرئيسية</a>
       <a href="products.html">كل قطع الغيار</a>
@@ -47,32 +31,30 @@
   </nav>
 
   <div class="container">
-    <h1 style="margin-bottom:20px; color:var(--primary);">🛒 سلة المشتريات وإتمام الطلب</h1>
+    <h2>🛒 سلة المشتريات وإتمام الطلب</h2>
 
-    <div id="cart-main-layout" class="cart-layout">
-      <!-- قائمة القطع المختارة -->
-      <div class="box-card">
-        <h2 style="margin-bottom:15px;">القطع المختارة</h2>
-        <div id="cart-items-list"></div>
+    <div class="cart-layout">
+      <div class="box">
+        <h3 style="margin-bottom:15px;">القطع المختارة</h3>
+        <div id="cart-items-container"></div>
       </div>
 
-      <!-- بيانات العميل والحساب التلقائي -->
-      <div class="box-card">
-        <h2 style="margin-bottom:15px;">بيانات التوصيل والدفع</h2>
-
+      <div class="box">
+        <h3 style="margin-bottom:15px;">بيانات التوصيل والدفع</h3>
+        
         <div class="form-group">
           <label>الاسم بالكامل *</label>
-          <input type="text" id="cust-name" placeholder="اكتب اسمك ثلاثي" />
+          <input type="text" id="c-name" placeholder="اكتب اسمك ثلاثي" />
         </div>
 
         <div class="form-group">
-          <label>رقم الموبايل (عليه واتساب أو اتصال) *</label>
-          <input type="tel" id="cust-phone" placeholder="01xxxxxxxxx" />
+          <label>رقم الموبايل *</label>
+          <input type="tel" id="c-phone" placeholder="01xxxxxxxxx" />
         </div>
 
-                <div class="form-group">
+        <div class="form-group">
           <label>المحافظة / منطقة التوصيل *</label>
-          <select id="c-gov" onchange="calculateTotals()">
+          <select id="c-gov" onchange="recalcCart()">
             <option value="استلام من المحل (طنطا)" data-cost="0">استلام من المحل - طنطا (0 ج.م)</option>
             <option value="الغربية" data-cost="50">الغربية (50 ج.م)</option>
             <option value="القاهرة والجيزة" data-cost="65">القاهرة والجيزة (65 ج.م)</option>
@@ -91,56 +73,189 @@
           </select>
         </div>
 
-
         <div class="form-group">
           <label>العنوان بالتفصيل *</label>
-          <textarea id="cust-address" rows="2" placeholder="المدينة - الشارع - أقرب علامة مميزة"></textarea>
+          <textarea id="c-address" rows="2" placeholder="المدينة - الشارع - أقرب علامة مميزة"></textarea>
         </div>
 
         <div class="form-group">
-          <label>نوع عربيتك وموديلها (اختياري للتأكيد)</label>
-          <input type="text" id="cust-car" placeholder="مثال: جامبو 2018 أو ديماكس 2015" />
+          <label>نوع عربيتك وموديلها (اختياري)</label>
+          <input type="text" id="c-car" placeholder="مثال: جامبو 2018 أو ديماكس 2015" />
         </div>
 
         <div class="form-group">
           <label>طريقة الدفع *</label>
-          <select id="payment-method" onchange="togglePaymentBox()">
+          <select id="payment-method" onchange="document.getElementById('transfer-box').style.display = this.value === 'الدفع عند الاستلام' ? 'none' : 'block'">
             <option value="الدفع عند الاستلام">💵 الدفع عند الاستلام (كاش)</option>
             <option value="تحويل فودافون كاش">📱 تحويل فودافون كاش</option>
             <option value="تحويل إنستا باي">⚡ تحويل إنستا باي (InstaPay)</option>
           </select>
         </div>
 
-        <!-- صندوق بيانات التحويل (يظهر عند اختيار فودافون كاش أو إنستا باي) -->
-        <div id="transfer-box" style="display:none; background:#fffbeb; border:2px dashed #f59e0b; padding:15px; border-radius:10px; margin:12px 0;">
-          <p style="font-weight:800; color:#0f172a; margin-bottom:8px;">💳 بيانات التحويل الخاصة بالمحل:</p>
-          <p style="font-size:14px; margin-bottom:5px;">📱 <strong>فودافون كاش:</strong> <span dir="ltr">01009182214</span></p>
-          <p style="font-size:14px; margin-bottom:10px;">⚡ <strong>إنستا باي (InstaPay):</strong> <span dir="ltr">01009182214</span></p>
-          <label style="font-size:13px; font-weight:700; display:block; margin-bottom:5px;">📎 ارفع صورة إيصال التحويل (سكرين شوت) *:</label>
+        <div id="transfer-box" style="display:none; background:#fffbeb; border:2px dashed #f59e0b; padding:15px; border-radius:10px; margin-bottom:15px;">
+          <p style="font-weight:800; color:#0f172a; margin-bottom:8px;">💳 حول المبلغ على الرقم ده:</p>
+          <p style="font-size:15px; margin-bottom:5px;">📱 <strong>فودافون كاش:</strong> <span dir="ltr" style="color:#b45309; font-weight:900;">01009182214</span></p>
+          <p style="font-size:15px; margin-bottom:12px;">⚡ <strong>إنستا باي (InstaPay):</strong> <span dir="ltr" style="color:#b45309; font-weight:900;">01009182214</span></p>
+          <label style="font-size:13px; font-weight:700; display:block; margin-bottom:5px;">📎 ارفع صورة إيصال التحويل *:</label>
           <input type="file" id="receipt-file" accept="image/*" />
         </div>
 
-        <!-- ملخص الحساب التلقائي -->
-        <div style="background:#f8fafc; padding:15px; border-radius:10px; margin:18px 0;">
-          <div class="summary-row"><span>إجمالي القطع:</span><span id="sum-subtotal">0 ج.م</span></div>
-          <div class="summary-row"><span>تكلفة الشحن:</span><span id="sum-shipping">0 ج.م</span></div>
-          <div class="summary-row total-row"><span>الإجمالي المطلوب:</span><span id="sum-total">0 ج.م</span></div>
-        </div>
+        <div class="summary-row"><span>إجمالي القطع:</span><span id="sub-total">0 ج.م</span></div>
+        <div class="summary-row"><span>تكلفة الشحن:</span><span id="ship-total">0 ج.م</span></div>
+        <div class="summary-row total-row"><span>الإجمالي المطلوب:</span><span id="grand-total">0 ج.م</span></div>
 
-        <button class="btn btn-accent" id="submit-order-btn" style="width:100%; padding:14px; font-size:17px;" onclick="submitOrder()">
-          ✅ تأكيد وإرسال الطلب الآن
-        </button>
+        <button type="button" class="btn btn-accent" id="submit-order-btn" style="width:100%; padding:14px; font-size:17px; margin-top:15px;" onclick="sendOrderNow()">✅ تأكيد وإرسال الطلب الآن</button>
       </div>
     </div>
   </div>
 
-  <footer>
-    <p>© 2026 <span class="store-title"></span> - جميع الحقوق محفوظة</p>
-  </footer>
-
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+  <footer><p>© 2026 الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي</p></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/cart.js"></script>
+  <script>
+    function readCartSafe() {
+      try {
+        return JSON.parse(localStorage.getItem('auto_parts_cart') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeCartSafe(arr) {
+      localStorage.setItem('auto_parts_cart', JSON.stringify(arr));
+      const count = arr.reduce((s, i) => s + (Number(i.qty) || 1), 0);
+      document.querySelectorAll('.cart-badge').forEach(b => b.innerText = count);
+    }
+
+    function drawCart() {
+      const cart = readCartSafe();
+      const box = document.getElementById('cart-items-container');
+      writeCartSafe(cart);
+
+      if (!cart || cart.length === 0) {
+        box.innerHTML = '<p style="color:#64748b; text-align:center; padding:30px;">السلة فارغة حالياً.. <a href="products.html" style="color:#b45309; font-weight:800;">تصفح قطع الغيار</a></p>';
+        recalcCart();
+        return;
+      }
+
+      box.innerHTML = cart.map((item, idx) => {
+        const p = Number(String(item.price).replace(/[^0-9.]/g, '')) || 0;
+        const q = Number(item.qty) || 1;
+        return `
+          <div class="cart-item">
+            <img src="${item.image_url || 'https://placehold.co'}" />
+            <div style="flex:1;">
+              <h4 style="font-size:15px;">${item.name || 'قطعة غيار'}</h4>
+              <small style="color:#64748b;">سعر القطعة: ${p} ج.م</small>
+              <div style="color:#b45309; font-weight:800;">المجموع: ${p * q} ج.م</div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="updateItemQty(${idx}, -1)">-</button>
+              <strong>${q}</strong>
+              <button type="button" class="qty-btn" onclick="updateItemQty(${idx}, 1)">+</button>
+              <button type="button" class="btn btn-danger" style="padding:5px 9px; margin-right:5px;" onclick="deleteCartItem(${idx})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      recalcCart();
+    }
+
+    function updateItemQty(idx, delta) {
+      let cart = readCartSafe();
+      cart[idx].qty = (Number(cart[idx].qty) || 1) + delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      writeCartSafe(cart);
+      drawCart();
+    }
+
+    function deleteCartItem(idx) {
+      let cart = readCartSafe();
+      cart.splice(idx, 1);
+      writeCartSafe(cart);
+      drawCart();
+    }
+
+    function recalcCart() {
+      const cart = readCartSafe();
+      const sub = cart.reduce((sum, item) => {
+        const p = Number(String(item.price).replace(/[^0-9.]/g, '')) || 0;
+        const q = Number(item.qty) || 1;
+        return sum + (p * q);
+      }, 0);
+
+      const sel = document.getElementById('c-gov');
+      const ship = sel && sel.selectedIndex >= 0 ? Number(sel.options[sel.selectedIndex].getAttribute('data-cost') || 0) : 0;
+
+      document.getElementById('sub-total').innerText = sub + ' ج.م';
+      document.getElementById('ship-total').innerText = ship + ' ج.م';
+      document.getElementById('grand-total').innerText = (sub + ship) + ' ج.م';
+    }
+
+    async function sendOrderNow() {
+      const cart = readCartSafe();
+      if (cart.length === 0) { alert('السلة فارغة!'); return; }
+
+      const customer_name = document.getElementById('c-name').value.trim();
+      const customer_phone = document.getElementById('c-phone').value.trim();
+      const sel = document.getElementById('c-gov');
+      const governorate = sel.value;
+      const shipping_cost = Number(sel.options[sel.selectedIndex].getAttribute('data-cost') || 0);
+      const address = document.getElementById('c-address').value.trim();
+      const car_details = document.getElementById('c-car').value.trim();
+      const payment_method = document.getElementById('payment-method').value;
+      const receiptFile = document.getElementById('receipt-file').files[0];
+
+      if (!customer_name || !customer_phone || !address) {
+        alert('اكتب الاسم ورقم الموبايل والعنوان بالتفصيل!');
+        return;
+      }
+      if (payment_method !== 'الدفع عند الاستلام' && !receiptFile) {
+        alert('ارفع صورة إيصال التحويل!');
+        return;
+      }
+
+      const btn = document.getElementById('submit-order-btn');
+      btn.disabled = true;
+      btn.innerText = '⏳ جاري الإرسال...';
+
+      try {
+        let payment_receipt_url = '';
+        if (receiptFile) {
+          const fileName = 'receipt_' + Date.now() + '.jpg';
+          const { error: upErr } = await supabaseClient.storage.from('parts-images').upload(fileName, receiptFile);
+          if (!upErr) {
+            const { data: pub } = supabaseClient.storage.from('parts-images').getPublicUrl(fileName);
+            payment_receipt_url = pub.publicUrl;
+          }
+        }
+
+        const subtotal = cart.reduce((s, i) => s + ((Number(String(i.price).replace(/[^0-9.]/g, '')) || 0) * (Number(i.qty) || 1)), 0);
+        const total_price = subtotal + shipping_cost;
+
+        const { data, error } = await supabaseClient.from('orders').insert([{
+          customer_name, customer_phone, governorate, address, car_details,
+          payment_method, payment_receipt_url, items: cart, subtotal, shipping_cost, total_price
+        }]).select();
+
+        if (error) {
+          alert('خطأ: ' + error.message);
+        } else {
+          localStorage.removeItem('auto_parts_cart');
+          alert('🎉 تم إرسال طلبك بنجاح! رقم الطلب: #' + (data && data[0] ? data[0].id : ''));
+          window.location.href = 'index.html';
+        }
+      } catch (e) {
+        alert('خطأ في الاتصال: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '✅ تأكيد وإرسال الطلب الآن';
+      }
+    }
+
+    drawCart();
+  </script>
 </body>
 </html>
 
