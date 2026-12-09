@@ -259,3 +259,13 @@ async function updateShipping(id) {
   if (!error) showToast('✅ تم تحديث سعر الشحن');
 }
 
+async function deleteOrder(id) {
+  if (!confirm(`متأكد إنك عايز تمسح الطلب رقم #${id} نهائياً؟`)) return;
+  const { error } = await supabaseClient.from('orders').delete().eq('id', id);
+  if (error) {
+    alert('خطأ في الحذف: ' + error.message);
+  } else {
+    showToast(`🗑️ تم حذف الطلب #${id}`);
+    loadOrders();
+  }
+}
