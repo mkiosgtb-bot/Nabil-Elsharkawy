@@ -3,7 +3,15 @@ const SUPABASE_ANON_KEY = 'sb_publishable_c-ILv_p9ZSsYELEGGmloDg_vThS0TXE';
 const STORE_WHATSAPP = '201009182214';
 const STORE_NAME = 'الشرقاوي لقطع غيار السيارات - نبيل الشرقاوي';
 
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let supabaseClient = null;
+try {
+  if (window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) {
+  console.error(e);
+}
+
 const DEFAULT_PART_IMG = 'https://placehold.co';
 
 function showToast(msg) {
@@ -32,7 +40,6 @@ function saveCart(cart) {
   updateCartBadge();
 }
 
-// دالة إضافة للسلة بتشتغل سواء بعتّت كائن المنتج أو بياناته منفصلة
 function addToCart(productOrId, name, price, image_url, car_model) {
   let itemData = {};
   if (typeof productOrId === 'object' && productOrId !== null) {
